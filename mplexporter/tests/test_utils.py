@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from numpy.testing import assert_allclose, assert_equal
 from matplotlib import ticker
 from . import plt
@@ -33,6 +35,23 @@ def test_axis_w_fixed_formatter():
     assert_equal(props['tickvalues'], positions)
     # NOTE: Issue #471
     # assert_equal(props['tickformat'], labels)
+
+
+def test_axes_properties_with_date_and_numeric_scales():
+    start = datetime(2020, 1, 1)
+    end = datetime(2020, 1, 3)
+    fig, ax = plt.subplots()
+    try:
+        ax.plot([start, end], [0, 1])
+        ax.set_xlim(start, end)
+        props = utils.get_axes_properties(ax)
+    finally:
+        plt.close(fig)
+
+    assert_equal(props['xscale'], 'date')
+    assert_equal(props['xdomain'], [(2020, 0, 1, 0, 0, 0, 0),
+                                    (2020, 0, 3, 0, 0, 0, 0)])
+    assert_equal(props['yscale'], 'linear')
 
 
 def test_axis_w_funcformatter_autolocator():
