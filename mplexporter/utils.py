@@ -321,18 +321,20 @@ def get_axes_properties(ax):
 
     for axname in ['x', 'y']:
         axis = getattr(ax, axname + 'axis')
+        # Matplotlib versions before 3.10 expose the converter as an attribute.
+        converter = axis.get_converter() if hasattr(axis, 'get_converter') else axis.converter
         domain = getattr(ax, 'get_{0}lim'.format(axname))()
         lim = domain
         if (
             (
                 hasattr(matplotlib.dates, '_SwitchableDateConverter') and
-                isinstance(axis.get_converter(), matplotlib.dates._SwitchableDateConverter)
+                isinstance(converter, matplotlib.dates._SwitchableDateConverter)
             ) or (
                 hasattr(matplotlib.dates, 'DateConverter') and
-                isinstance(axis.get_converter(), matplotlib.dates.DateConverter)
+                isinstance(converter, matplotlib.dates.DateConverter)
             ) or (
                 hasattr(matplotlib.dates, 'ConciseDateConverter') and
-                isinstance(axis.get_converter(), matplotlib.dates.ConciseDateConverter)
+                isinstance(converter, matplotlib.dates.ConciseDateConverter)
             )
         ):
             scale = 'date'
@@ -342,8 +344,7 @@ def get_axes_properties(ax):
             except ImportError:
                 pd = None
 
-            if (pd is not None and isinstance(axis.get_converter(),
-                                              PeriodConverter)):
+            if pd is not None and isinstance(converter, PeriodConverter):
                 _dates = [pd.Period(ordinal=int(d), freq=axis.freq)
                           for d in domain]
                 domain = [(d.year, d.month - 1, d.day,
