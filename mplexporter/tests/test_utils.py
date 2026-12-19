@@ -54,3 +54,21 @@ def test_axis_w_funcformatter_autolocator():
     assert_equal(props['tickformat'], expected)
 
     plt.close(fig)
+
+
+def test_figure_bg_property():
+    fig, _ = plt.subplots(facecolor="#123456")
+    props = utils.get_figure_properties(fig)
+    assert_equal(props['figbg'], "#123456")
+    plt.close(fig)
+
+
+def test_axis_tick_fontcolor():
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1])
+    ax.tick_params(axis="x", labelcolor="#ff0000")
+    fig.canvas.draw()
+
+    props = utils.get_axis_properties(ax.xaxis)
+    assert_equal(props['fontcolor'], "#FF0000")
+    plt.close(fig)
