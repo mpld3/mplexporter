@@ -336,14 +336,12 @@ def get_axes_properties(ax):
             )
         ):
             scale = 'date'
-            try:
+            # pandas plots regular time series at period ordinals, which are not
+            # matplotlib dates. Recognize its converter by name, since pandas
+            # has moved the class between private modules.
+            if type(axis.get_converter()).__name__ == "PeriodConverter":
                 import pandas as pd
-                from pandas.tseries.converter import PeriodConverter
-            except ImportError:
-                pd = None
 
-            if (pd is not None and isinstance(axis.get_converter(),
-                                              PeriodConverter)):
                 _dates = [pd.Period(ordinal=int(d), freq=axis.freq)
                           for d in domain]
                 domain = [(d.year, d.month - 1, d.day,

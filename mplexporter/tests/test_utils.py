@@ -54,3 +54,24 @@ def test_axis_w_funcformatter_autolocator():
     assert_equal(props['tickformat'], expected)
 
     plt.close(fig)
+
+
+def test_pandas_period_converter_domain():
+    from unittest import SkipTest
+    try:
+        import pandas as pd
+    except ImportError:
+        raise SkipTest("pandas is not installed")
+
+    for freq in ("h", "15min"):
+        idx = pd.date_range("2024-01-15 00:00", periods=4, freq=freq)
+        series = pd.Series([1, 2, 3, 4], index=idx)
+        fig, ax = plt.subplots()
+        series.plot(ax=ax)
+
+        props = utils.get_axes_properties(ax)
+        assert props['xscale'] == 'date'
+        assert props['xdomain'][0][:3] == (2024, 0, 15)
+        assert props['xdomain'][1][:3] == (2024, 0, 15)
+
+        plt.close(fig)
